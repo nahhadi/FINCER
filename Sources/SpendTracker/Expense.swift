@@ -3,7 +3,23 @@ import Foundation
 // Money, storage and export logic. Foundation only, so Tests/main.swift can check it without a phone.
 
 struct Expense: Codable, Identifiable, Hashable {
-    static let tags = ["Food", "Travel", "Shopping", "Other"]
+    static let tags = ["Food", "Studies", "Misc", "Petrol"]
+
+    static func symbol(for tag: String) -> String {
+        switch tag {
+        case "Food": "fork.knife"
+        case "Studies": "book.fill"
+        case "Misc": "square.grid.2x2.fill"
+        case "Petrol": "fuelpump.fill"
+        default: "tag.fill"  // Travel, Shopping and Other, from before these four
+        }
+    }
+
+    /// The current tags, plus this spend's own if it is one we no longer offer
+    var tagChoices: [String] {
+        guard let tag, !Self.tags.contains(tag) else { return Self.tags }
+        return Self.tags + [tag]
+    }
 
     var id = UUID()
     var amount: Double

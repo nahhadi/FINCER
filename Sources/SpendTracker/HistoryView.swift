@@ -53,7 +53,11 @@ struct HistoryView: View {
     }
 
     private func row(_ expense: Expense) -> some View {
-        HStack {
+        HStack(spacing: 12) {
+            Image(systemName: expense.tag.map(Expense.symbol) ?? "questionmark")
+                .foregroundStyle(Color.wisteria)
+                .frame(width: 24)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(expense.tag ?? "No tag")
                     .opacity(expense.tag == nil ? 0.7 : 1)
@@ -93,7 +97,7 @@ struct EditView: View {
                 }
                 Picker("Tag", selection: $expense.tag) {
                     Text("None").tag(String?.none)
-                    ForEach(Expense.tags, id: \.self) { Text($0).tag(Optional($0)) }
+                    ForEach(expense.tagChoices, id: \.self) { Text($0).tag(Optional($0)) }
                 }
                 DatePicker("When", selection: $expense.date, in: ...Date())
                 Button("Delete", role: .destructive) {

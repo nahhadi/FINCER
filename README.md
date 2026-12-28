@@ -3,7 +3,7 @@
 A private iPhone app for logging what you are about to spend. Double-tap the back of the phone, type the amount, tap **Spend**.
 
 - Monthly budget with the amount left, updating as you type
-- Quick amounts, optional tags, undo
+- Quick amounts, optional categories (Food, Studies, Misc, Petrol), undo
 - History with editing and a Week / Month / Year graph
 - Evening reminder and CSV export
 - Everything stays on the phone: no account, no network calls

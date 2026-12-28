@@ -85,6 +85,7 @@ struct ContentView: View {
     @StateObject private var store = ExpenseStore()
     @AppStorage("monthlyBudget") private var budget = 5000.0
     @State private var text = ""
+    @State private var tag: String?
     @State private var justSaved: Expense?
     @State private var showHistory = false
     @State private var showSettings = false
@@ -102,7 +103,8 @@ struct ContentView: View {
                     titleRow
                     amountField
                     budgetLine
-                    chips
+                    quickAmounts
+                    tagButtons
                     spendButton
                     HStack {
                         total("Today", store.todayTotal)
@@ -165,12 +167,14 @@ struct ContentView: View {
         .accessibilityLabel(label)
     }
 
-    // The title and chip rows change role after a save, so the card never changes height
+    // The title changes role after a save, so the card never changes height
 
     private var titleRow: some View {
         HStack {
             if let justSaved {
-                Text("\(money(justSaved.amount)) recorded")
+                Text("\(money(justSaved.amount)) \(justSaved.tag.map { "for \($0) " } ?? "")recorded")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Button("Undo", action: undo)
                     .foregroundStyle(Color.wisteria)
                     .frame(minWidth: 44, minHeight: 44)
@@ -193,7 +197,7 @@ struct ContentView: View {
             .minimumScaleFactor(0.5)
             .opacity(text.isEmpty ? 0.4 : 1)
             .frame(maxWidth: .infinity)
-            .frame(height: 72)
+            .frame(height: 64)
             .accessibilityHidden(true)
             .overlay {
                 TextField("", text: $text)
@@ -229,22 +233,38 @@ struct ContentView: View {
         .minimumScaleFactor(0.7)
     }
 
-    private var chips: some View {
+    private var quickAmounts: some View {
         HStack(spacing: 8) {
-            if let justSaved {
-                ForEach(Expense.tags, id: \.self) { tag in
-                    chip(tag) {
-                        var tagged = justSaved
-                        tagged.tag = tag
-                        store.update(tagged)
-                        self.justSaved = nil
+            ForEach([20, 50, 100, 200], id: \.self) { value in
+                chip("₹\(value)") { text = "\(value)" }
+            }
+        }
+    }
+
+    // Optional: tap to choose what the money is for, tap again to clear it
+    private var tagButtons: some View {
+        HStack(spacing: 8) {
+            ForEach(Expense.tags, id: \.self) { name in
+                let selected = tag == name
+                Button { tag = selected ? nil : name } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: Expense.symbol(for: name))
+                            .font(.body)
+                            .frame(height: 20)
+                        Text(name)
+                            .font(.caption.weight(.medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
-                    .accessibilityLabel("Tag as \(tag)")
+                    .padding(.horizontal, 4)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .foregroundStyle(selected ? Color.canvas : Color.beige)
+                    .background(selected ? Color.beige : Color.beige.opacity(0.1),
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-            } else {
-                ForEach([20, 50, 100, 200], id: \.self) { value in
-                    chip("₹\(value)") { text = "\(value)" }
-                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel(name)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
     }
@@ -293,8 +313,9 @@ struct ContentView: View {
 
     private func save() {
         guard let amount else { return }
-        let expense = Expense(amount: amount)
+        let expense = Expense(amount: amount, tag: tag)
         text = ""
+        tag = nil
         withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) {
             store.add(expense)
             justSaved = expense

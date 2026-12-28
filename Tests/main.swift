@@ -25,6 +25,11 @@ precondition(file.load() == list)
 try Data("broken".utf8).write(to: file.main)
 precondition(file.load() == list)
 
+// Spends tagged before the current four keep their tag, and can still be edited
+precondition(Expense(amount: 1, tag: "Travel").tagChoices == Expense.tags + ["Travel"])
+precondition(Expense(amount: 1, tag: "Food").tagChoices == Expense.tags)
+precondition(Expense(amount: 1).tagChoices == Expense.tags)
+
 // Both damaged: start empty but keep both files
 try Data("broken".utf8).write(to: file.backup)
 precondition(file.load().isEmpty)

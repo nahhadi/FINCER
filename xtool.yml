@@ -1,0 +1,5 @@
+version: 1
+# Keep this ID: changing it installs a separate app and leaves the saved spending behind.
+bundleID: com.adith.SpendTracker
+infoPath: Resources/Info.plist
+iconPath: Resources/AppIcon.png
